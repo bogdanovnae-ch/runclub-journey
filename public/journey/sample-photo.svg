@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Тестовое изображение места">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17362a"/><stop offset="1" stop-color="#123049"/></linearGradient></defs>
+<rect width="1200" height="800" fill="url(#g)"/>
+<path d="M0 620 L260 470 L430 560 L690 330 L900 480 L1200 300 L1200 800 L0 800Z" fill="#0b1712" opacity=".7"/>
+<circle cx="930" cy="190" r="70" fill="#7dd956" opacity=".85"/>
+<text x="600" y="420" font-family="Arial, sans-serif" font-size="46" fill="#ffffff" text-anchor="middle" opacity=".9">Тестовое фото</text>
+<text x="600" y="480" font-family="Arial, sans-serif" font-size="28" fill="#9ce977" text-anchor="middle">заглушка для разработки</text>
+</svg>

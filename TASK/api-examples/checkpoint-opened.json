@@ -1,0 +1,34 @@
+{
+  "checkpoint": {
+    "id": "kremlin",
+    "order": 4,
+    "chapter_id": "heart",
+    "chapter_title": "Сердце столицы",
+    "title": "Московский Кремль",
+    "threshold_m": 3500,
+    "status": "opened",
+    "remaining_m": 0,
+    "theme": "История российской государственности",
+    "photo_url": "/journey/sample-photo.svg",
+    "fact": null,
+    "source_url": null
+  },
+  "route": {
+    "id": "moscow-series",
+    "title": "Открываем Москву",
+    "city": "Москва",
+    "length_m": 30500
+  },
+  "distance_m": 27000,
+  "prev": {
+    "id": "zaryadye",
+    "title": "Парк Зарядье",
+    "status": "opened"
+  },
+  "next": {
+    "id": "hhs",
+    "title": "Храм Христа Спасителя",
+    "status": "opened"
+  },
+  "is_demo": false
+}

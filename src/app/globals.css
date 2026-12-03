@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #07100c;
+  --color-ink-900: #0b1712;
+  --color-ink-800: #10241b;
+  --color-ink-700: #17362a;
+  --color-lime-400: #7dd956;
+  --color-lime-300: #9ce977;
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(60rem 40rem at 15% -10%, #14382a 0%, transparent 60%),
+    radial-gradient(50rem 30rem at 90% 0%, #123049 0%, transparent 55%),
+    #07100c;
+  min-height: 100vh;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm;
+  }
+
+  .card-tight {
+    @apply rounded-xl border border-white/10 bg-white/5 p-4;
+  }
+
+  /* Базовые стили кнопок; модификаторы ниже переопределяют оформление. */
+  .btn,
+  .btn-primary,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl
+      px-4 py-2.5 text-sm font-semibold transition
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-lime-400 text-ink-950 hover:bg-lime-300;
+  }
+
+  .btn-ghost {
+    @apply border border-white/15 text-neutral-100 hover:border-white/30 hover:bg-white/5;
+  }
+
+  .btn-danger {
+    @apply border border-red-400/40 text-red-200 hover:bg-red-500/10;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-white/10 bg-black/30 px-4 py-2.5 text-sm
+      text-neutral-100 outline-none placeholder:text-neutral-500
+      focus:border-lime-400/60 focus:ring-2 focus:ring-lime-400/20;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-medium tracking-wide text-neutral-400 uppercase;
+  }
+
+  .badge,
+  .badge-live {
+    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-1
+      text-xs font-medium;
+  }
+
+  .badge {
+    @apply border-white/10 bg-white/5 text-neutral-300;
+  }
+
+  .badge-live {
+    @apply border-lime-400/40 bg-lime-400/10 text-lime-300;
+  }
+
+  .stat-value {
+    @apply text-2xl font-semibold text-neutral-50;
+  }
+
+  .stat-label {
+    @apply text-xs tracking-wide text-neutral-400 uppercase;
+  }
+
+  .nav-link,
+  .nav-link-active {
+    @apply cursor-pointer rounded-lg px-3 py-2 text-sm font-medium transition;
+  }
+
+  .nav-link {
+    @apply text-neutral-300 hover:bg-white/5 hover:text-neutral-50;
+  }
+
+  .nav-link-active {
+    @apply bg-lime-400/15 text-lime-300 hover:bg-lime-400/20 hover:text-lime-200;
+  }
+}
+
+/* Маркеры карты: Яндекс.Карты рисуют произвольный DOM внутри YMapMarker. */
+.map-marker {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 45%);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #07100c;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.map-marker-me {
+  background: #7dd956;
+}
+.map-marker-runner {
+  background: #f6c445;
+}
+.map-marker-run {
+  background: #4aa8ff;
+}
+.map-marker-meet {
+  background: #ff7a59;
+}
+.map-marker-point {
+  background: #ffffff;
+}
+
+.map-marker-label {
+  position: absolute;
+  top: 1.35rem;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border-radius: 0.5rem;
+  background: rgb(7 16 12 / 85%);
+  padding: 0.1rem 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #f4f7f5;
+  border: 1px solid rgb(255 255 255 / 12%);
+}

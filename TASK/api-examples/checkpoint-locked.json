@@ -1,0 +1,30 @@
+{
+  "checkpoint": {
+    "id": "druzhba",
+    "order": 16,
+    "chapter_id": "tech",
+    "chapter_title": "Москва технологическая",
+    "title": "Фонтан «Дружба народов»",
+    "threshold_m": 30500,
+    "status": "locked",
+    "remaining_m": 3500,
+    "theme": null,
+    "photo_url": null,
+    "fact": null,
+    "source_url": null
+  },
+  "route": {
+    "id": "moscow-series",
+    "title": "Открываем Москву",
+    "city": "Москва",
+    "length_m": 30500
+  },
+  "distance_m": 27000,
+  "prev": {
+    "id": "vdnh",
+    "title": "ВДНХ",
+    "status": "next"
+  },
+  "next": null,
+  "is_demo": false
+}
