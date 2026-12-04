@@ -5,13 +5,12 @@
  *
  *   npm test
  *
- * ЭТО ЗАГОТОВКА. Реализуйте пять функций ниже так, чтобы все тесты в
- * progress.test.ts проходили. Сами тесты менять нельзя (если нашли в них
- * ошибку, напишите руководителю задачи). Новые импорты в этом файле допустимы
- * только с `import type` и только из "@/types/journey": файл должен
- * запускаться напрямую в Node без сборки.
+ * Новые импорты в этом файле допустимы только с `import type` и только из
+ * "@/types/journey": файл запускается напрямую в Node без сборки.
  */
 import type {
+  CheckpointStatus,
+  JourneyCheckpointView,
   JourneyProgress,
   JourneyRouteData,
 } from "@/types/journey";
@@ -33,8 +32,53 @@ import type {
  * В тексте ошибки про конкретную точку указывайте её id.
  */
 export function validateRoute(route: JourneyRouteData): string[] {
-  void route;
-  throw new Error("Не реализовано: validateRoute");
+  const errors: string[] = [];
+
+  if (!Number.isInteger(route.length_m) || route.length_m <= 0) {
+    errors.push("Длина маршрута должна быть целым числом больше 0");
+  }
+
+  if (route.checkpoints.length === 0) {
+    errors.push("В маршруте нет ни одной точки");
+    return errors;
+  }
+
+  const seenIds = new Set<string>();
+  const seenThresholds = new Set<number>();
+  let farthest = route.checkpoints[0];
+
+  for (const point of route.checkpoints) {
+    if (point.title.trim() === "") {
+      errors.push(`У точки ${point.id} пустое название`);
+    }
+
+    if (seenIds.has(point.id)) {
+      errors.push(`Id точки ${point.id} повторяется`);
+    }
+    seenIds.add(point.id);
+
+    if (!Number.isInteger(point.threshold_m)) {
+      errors.push(`Порог точки ${point.id} должен быть целым числом`);
+    }
+    if (point.threshold_m < 0 || point.threshold_m > route.length_m) {
+      errors.push(`Порог точки ${point.id} выходит за пределы маршрута`);
+    }
+
+    if (seenThresholds.has(point.threshold_m)) {
+      errors.push(`Порог точки ${point.id} совпадает с порогом другой точки`);
+    }
+    seenThresholds.add(point.threshold_m);
+
+    if (point.threshold_m > farthest.threshold_m) farthest = point;
+  }
+
+  if (farthest.threshold_m !== route.length_m) {
+    errors.push(
+      `Самая дальняя точка ${farthest.id} стоит не на длине маршрута`,
+    );
+  }
+
+  return errors;
 }
 
 /**
@@ -48,8 +92,18 @@ export function validateRoute(route: JourneyRouteData): string[] {
  *    изменений (не нормализовать, не добавлять завершающий "/").
  */
 export function safeExternalUrl(raw: string | null | undefined): string | null {
-  void raw;
-  throw new Error("Не реализовано: safeExternalUrl");
+  if (raw == null) return null;
+  const trimmed = raw.trim();
+  if (trimmed === "") return null;
+
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+  } catch {
+    return null;
+  }
+
+  return trimmed;
 }
 
 /**
@@ -61,8 +115,11 @@ export function safeExternalUrl(raw: string | null | undefined): string | null {
  * Пустое значение и null дают null. Пробелы по краям обрезаются.
  */
 export function safeImageUrl(raw: string | null | undefined): string | null {
-  void raw;
-  throw new Error("Не реализовано: safeImageUrl");
+  if (raw == null) return null;
+  const trimmed = raw.trim();
+  if (trimmed === "") return null;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return trimmed;
+  return safeExternalUrl(trimmed);
 }
 
 /**
@@ -74,9 +131,17 @@ export function safeImageUrl(raw: string | null | undefined): string | null {
  *  - null, undefined, пустая строка, "abc", "-3", "1e3", "12 км" дают null;
  *  - значения больше 1000 км дают null.
  */
+const DEMO_KM_MAX = 1000;
+const DEMO_KM_PATTERN = /^\d+(?:[.,]\d+)?$/;
+
 export function parseDemoKm(raw: string | null | undefined): number | null {
-  void raw;
-  throw new Error("Не реализовано: parseDemoKm");
+  if (raw == null) return null;
+  const trimmed = raw.trim();
+  if (!DEMO_KM_PATTERN.test(trimmed)) return null;
+
+  const km = Number(trimmed.replace(",", "."));
+  if (!Number.isFinite(km) || km > DEMO_KM_MAX) return null;
+  return Math.round(km * 1000);
 }
 
 /**
@@ -117,7 +182,61 @@ export function computeProgress(
   route: JourneyRouteData,
   distanceM: number,
 ): JourneyProgress {
-  void route;
-  void distanceM;
-  throw new Error("Не реализовано: computeProgress");
+  const distance_m = Number.isFinite(distanceM)
+    ? Math.max(0, Math.floor(distanceM))
+    : 0;
+  const length_m = route.length_m;
+
+  const sorted = route.checkpoints
+    .slice()
+    .sort((a, b) => a.threshold_m - b.threshold_m);
+
+  let nextAssigned = false;
+  const checkpoints: JourneyCheckpointView[] = sorted.map((point) => {
+    let status: CheckpointStatus;
+    if (point.threshold_m <= distance_m) {
+      status = "opened";
+    } else if (!nextAssigned) {
+      status = "next";
+      nextAssigned = true;
+    } else {
+      status = "locked";
+    }
+
+    const opened = status === "opened";
+    return {
+      id: point.id,
+      order: point.order,
+      chapter_id: point.chapter_id,
+      chapter_title: point.chapter_title,
+      title: point.title,
+      threshold_m: point.threshold_m,
+      status,
+      remaining_m: opened ? 0 : point.threshold_m - distance_m,
+      theme: opened ? point.theme : null,
+      photo_url: opened ? safeImageUrl(point.photo_url) : null,
+      fact: opened ? point.fact : null,
+      source_url: opened ? safeExternalUrl(point.source_url) : null,
+    };
+  });
+
+  const next = checkpoints.find((point) => point.status === "next");
+
+  return {
+    distance_m,
+    length_m,
+    percent:
+      length_m > 0
+        ? Math.min(100, Math.floor((distance_m * 100) / length_m))
+        : 0,
+    remaining_m: Math.max(0, length_m - distance_m),
+    is_completed: distance_m >= length_m,
+    opened_count: checkpoints.filter((point) => point.status === "opened")
+      .length,
+    total_count: checkpoints.length,
+    next_checkpoint: next
+      ? { id: next.id, title: next.title, remaining_m: next.remaining_m }
+      : null,
+    checkpoints,
+  };
 }
