@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/live", label: "Живой караван" },
   { href: "/clubs", label: "Клубы" },
   { href: "/chats", label: "Чаты" },
+  { href: "/journey", label: "Путешествие" },
 ];
 
 export default function AppNav({ profile }: { profile: MyProfile }) {
