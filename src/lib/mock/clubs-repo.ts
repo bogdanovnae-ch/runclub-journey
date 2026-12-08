@@ -239,6 +239,17 @@ export function goalProgress(
   };
 }
 
+/** Клуб участника, если членство ровно одно. Иначе активной команды нет. */
+export function getActiveClub(userId: string): Club | null {
+  const db = getDb();
+  const memberships = db.clubMembers.filter((item) => item.userId === userId);
+  if (memberships.length !== 1) return null;
+
+  const record = db.clubs.find((club) => club.id === memberships[0].clubId);
+  if (!record) return null;
+  return mapClub(record, userId);
+}
+
 export function listMyClubs(userId: string): Club[] {
   const db = getDb();
   const clubIds = new Set(

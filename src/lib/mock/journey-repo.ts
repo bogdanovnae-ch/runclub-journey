@@ -1,4 +1,4 @@
-import seriesJson from "@/lib/journey/moscow-series.json";
+import seriesJson from "@/lib/journey/moscow-series.json" with { type: "json" };
 import {
   computeProgress,
   parseDemoKm,
@@ -15,7 +15,7 @@ import type {
   JourneyTeam,
 } from "@/types/journey";
 
-import { listMyClubs } from "./clubs-repo";
+import { getActiveClub } from "./clubs-repo";
 import { getDb } from "./store";
 import type { RunResultRecord } from "./types";
 
@@ -68,20 +68,14 @@ function toRouteInfo(): JourneyRouteInfo {
   };
 }
 
-function memberIds(clubId: string): Set<string> {
-  return new Set(
-    getDb()
-      .clubMembers.filter((member) => member.clubId === clubId)
-      .map((member) => member.userId),
-  );
-}
-
 function resultsInWindow(
-  userIds: ReadonlySet<string>,
+  clubId: string,
   startsAtMs: number,
+  userId?: string,
 ): RunResultRecord[] {
   return getDb().runResults.filter((result) => {
-    if (!userIds.has(result.userId)) return false;
+    if (result.clubId !== clubId) return false;
+    if (userId !== undefined && result.userId !== userId) return false;
     return new Date(result.finishedAt).getTime() >= startsAtMs;
   });
 }
@@ -114,7 +108,7 @@ export function getJourneyState(
   userId: string,
   opts?: { demoDistanceM?: number | null },
 ): JourneyStateResponse {
-  const club = listMyClubs(userId)[0];
+  const club = getActiveClub(userId);
   if (!club) return { state: "no_team" };
 
   const team = toTeam(club);
@@ -124,11 +118,8 @@ export function getJourneyState(
   }
 
   const startsAt = seedAssignmentStart();
-  const members = memberIds(club.id);
-  const teamDistance = sumDistance(resultsInWindow(members, startsAt));
-  const myDistance = members.has(userId)
-    ? sumDistance(resultsInWindow(new Set([userId]), startsAt))
-    : 0;
+  const teamDistance = sumDistance(resultsInWindow(club.id, startsAt));
+  const myDistance = sumDistance(resultsInWindow(club.id, startsAt, userId));
 
   const demoDistanceM = opts?.demoDistanceM;
   const isDemo = typeof demoDistanceM === "number";

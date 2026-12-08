@@ -279,16 +279,41 @@ export function finishRun(
   userId: string,
   body: FinishRunBody,
 ): { run: Run | null; new_achievements: string[] } | { error: RunActionError } {
-  const db = getDb();
-  const record = runId ? db.runs.find((item) => item.id === runId) : null;
+  const record = runId
+    ? (getDb().runs.find((item) => item.id === runId) ?? null)
+    : null;
   if (runId && !record) return { error: "NOT_FOUND" };
 
+  return recordWorkout(userId, body, record, record?.clubId ?? null);
+}
+
+/**
+ * Ручная тренировка без пробежки. clubId уже выбран снаружи
+ * (один раз, на момент записи) и здесь не пересчитывается.
+ */
+export function saveManualResult(
+  userId: string,
+  body: FinishRunBody,
+  clubId: string | null,
+): { run: null; new_achievements: string[] } {
+  const saved = recordWorkout(userId, body, null, clubId);
+  return { run: null, new_achievements: saved.new_achievements };
+}
+
+function recordWorkout(
+  userId: string,
+  body: FinishRunBody,
+  record: RunRecord | null,
+  clubId: string | null,
+): { run: Run | null; new_achievements: string[] } {
+  const db = getDb();
   const withOthers = record ? record.participantIds.length > 1 : false;
 
   db.runResults.push({
     id: newId("result"),
     runId: record?.id ?? null,
     userId,
+    clubId,
     distanceM: Math.round(body.distance_m),
     durationSec: Math.round(body.duration_sec),
     avgPaceSecPerKm: Math.round(body.avg_pace_sec_per_km),

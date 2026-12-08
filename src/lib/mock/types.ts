@@ -87,6 +87,8 @@ export interface RunResultRecord {
   id: string;
   runId: string | null;
   userId: string;
+  /** Команда, зафиксированная в пробежке на старте. Не меняется при смене клуба. */
+  clubId: string | null;
   distanceM: number;
   durationSec: number;
   avgPaceSecPerKm: number;

@@ -508,12 +508,30 @@ export function buildSeedDb(): Db {
     { key: "pavel", daysAgo: 6, km: 16, pace: 400 },
   ];
 
+  const historyClubId = {
+    maxim: "club-tatyshev",
+    alexey: "club-tatyshev",
+    marina: "club-tatyshev",
+    artem: "club-tatyshev",
+    denis: "club-tatyshev",
+    olga: "club-morning",
+    anna: "club-morning",
+    julia: "club-morning",
+    sergey: "club-morning",
+    irina: "club-morning",
+    ekaterina: null,
+    pavel: null,
+  } as const;
+
   historyPlan.forEach((entry, index) => {
+    const userId = id(entry.key);
     const distanceM = entry.km * 1000;
+    const clubId = historyClubId[entry.key as keyof typeof historyClubId];
     runResults.push({
       id: `result-${index + 1}`,
       runId: null,
-      userId: id(entry.key),
+      userId,
+      clubId,
       distanceM,
       durationSec: Math.round((distanceM / 1000) * entry.pace),
       avgPaceSecPerKm: entry.pace,
